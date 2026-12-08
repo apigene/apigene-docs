@@ -6,6 +6,41 @@ rss: true
 
 End-user facing changes across Copilot, Agents, Workflows, and MCP Gateway since Apigene 5.0. Internal, infra, and CI-only releases are omitted.
 
+<Update label="December 8, 2026" description="v5.26.24" tags={["Workflows", "Agents", "Self-hosted", "MCP"]}>
+  ## Webhook triggers for workflows
+
+  Trigger an agent's workflows from external HTTP webhooks, test routing before enabling, and export the same webhook endpoint in a standalone Docker service.
+
+  ### What's new
+  - **Webhook configuration** — On an agent's **Workflows** tab, add a webhook trigger with ordered routes (match condition, target workflow, and input mapping using `$trigger` expressions), API key and/or HMAC signature authentication, idempotency window, and rate limiting. Settings stay locked while the webhook is off, and key or secret changes apply on **Save**
+  - **Design-time test** — Send a sample payload from the webhook editor to see route-by-route condition evaluation and dry-run results before turning the webhook on
+  - **Monitor & history** — Inspect incoming deliveries across the organization under **Monitor → Webhooks**. In **Workflow History**, filter runs by webhook trigger and view the trigger payload on each run
+  - **Exported Docker service** — Downloaded workflow services can include the agent's webhook trigger (`POST /webhook`), list and read webhook runs by run ID, and serve their OpenAPI document with the service's own base URL
+  - **MCP & Design Agent** — Agent MCP servers expose trigger design tools (`list_triggers`, `create_trigger`, `update_trigger`, `delete_trigger`, `test_trigger`, `list_trigger_events`), and **Design → Extend** can author and manage webhook triggers
+</Update>
+
+<Update label="December 8, 2026" description="v5.26.24" tags={["Workflows", "Copilot"]}>
+  ## Workflow API parameter placement, constraints, and draggable graph nodes
+
+  ### What's new
+  - **Parameter placement & defaults** — In **Configure OpenAPI**, place each workflow input in the **Path** (`/{name}`), **Query**, **Header**, or **Body**, toggle **Required** and **Nullable**, and set editable **Default** values that fill omitted inputs at runtime
+  - **Advanced input options** — Open the sliders on any parameter row to configure title, description, example, **Enum** values, string length/pattern/format, and numeric min/max. Constraints are emitted into the OpenAPI spec and enforced at runtime
+  - **Draggable graph nodes** — Drag nodes on the workflow graph to arrange the layout, and use **Reset layout** to restore the automatic arrangement
+
+  ### Improvements
+  - **Workflow caps** — Raised default workflow node and map caps, configurable via environment variables
+  - **Shortcuts** — Removed the `Shift+Backspace` shortcut that opened the delete-chat dialog
+</Update>
+
+<Update label="November 24, 2026" description="v5.26.18" tags={["Agents", "MCP", "Workflows"]}>
+  ## One-click Claude connector install and MCP OAuth improvements
+
+  ### What's new
+  - **Claude quick install** — On an agent's **Setup** tab, choose **Claude** for a one-click connector install link. Updated **ChatGPT** setup instructions with the direct connector URL
+  - **MCP OAuth** — Skip OAuth discovery when an MCP server already has a static bearer token, and show both OAuth callback URLs on the install form
+  - **SaaS workflow export** — Export workflow Docker services from SaaS without requiring an OnPrem license upload
+</Update>
+
 <Update label="November 22, 2026" description="v5.26.17" tags={["Copilot"]}>
   ## A tool card says Run Action
 

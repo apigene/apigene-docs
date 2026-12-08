@@ -34,7 +34,7 @@ Open a workflow to see the graph:
 - Click a node to inspect parameters and, after a traced run, the resolved step input and output. The inspector shows how long that node ran
 - View and edit use the same **Input**, **Logic**, and **Output** panel
 - Pan, zoom, and search steps. Toggle the **mini map** on or off (your preference is remembered)
-- **Layout** switches the graph between **Row**, **Wrapped**, and a **Steps** list
+- **Layout** switches the graph between **Row**, **Wrapped**, and a **Steps** list. Drag nodes to arrange them manually, and click **Reset layout** to restore the automatic layout
 - Open **Help** on the graph or a run for node types, expressions, metrics, and limits
 
 If you have edit access, click **Edit** to change the graph in place:
@@ -100,6 +100,19 @@ The zip includes `observability/workflow-metrics-dashboard.json`, one panel per 
 #### Traces
 
 Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send traces to your collector. Each node span stays open while the node runs. Outbound calls and the approval webhook carry W3C `traceparent`, and `tracestate` when one is present, so a service that uses OpenTelemetry continues the same trace under that node. Leave the endpoint unset and those headers are not sent. The bundle README lists the other `OTEL_*` settings.
+
+## Webhook triggers
+
+On an agent's **Workflows** tab, the **Webhook** section lets external systems start workflows over HTTP.
+
+1. Turn the webhook on to edit its settings (settings stay locked while it is off)
+2. Add one or more **routes**. Each route has an optional match condition, a target workflow, and input mappings using `$trigger` expressions (for example `= {{ $trigger.body.id }}`)
+3. Configure **authentication** (API keys and/or HMAC signature verification), an **idempotency** key and window, and **rate limiting**. Key and secret changes apply when you click **Save**
+4. Use **Test** to send a sample payload and inspect route-by-route condition results and dry-run outcomes before going live
+
+Incoming deliveries are logged under **Monitor → Webhooks**. In **Workflow History**, filter runs by webhook trigger and inspect the trigger payload on each run.
+
+When you export a **Docker service** from the agent's **Versions** tab, you can include the webhook trigger. The exported service serves `POST /webhook`, lists and reads webhook runs by run ID, and exposes its own OpenAPI document with the service's base URL.
 
 ## Run a workflow
 
