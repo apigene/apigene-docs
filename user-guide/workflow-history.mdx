@@ -28,7 +28,8 @@ Each row typically shows:
 ### Search and filters
 
 - Search by run id, workflow name, agent, or user
-- Filter by status and date range
+- Filter by status, date range, and trigger (**Webhook**)
+- A webhook delivery is badged **Webhook**. A test that started a run is badged **Webhook test**
 - **Last 7 days** activity chart — click and drag to apply a time range; **Clear** removes the brush selection
 
 ## Run details
@@ -38,6 +39,7 @@ Open a run to see:
 - Summary badges (agent, workflow, user, status, duration, time, and redaction flags when applicable)
 - **Copy ID** / **Share** / **Help** (node types, expressions, and metrics)
 - **Graph**, **Timeline**, or **Data**. Graph replays the run on the workflow. Timeline shows how long each step took, with zoom in, zoom out, and fit. Data is the JSON inputs and output
+- For a webhook run, a **Webhook** section with the route, event, body, and headers. A body that was not stored, or that was too large to store, says so
 
 Graph opens when the run has a resolvable workflow. Otherwise the run opens on Timeline.
 

@@ -103,16 +103,19 @@ Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send traces to your collector. Each node sp
 
 ## Webhook triggers
 
-On an agent's **Workflows** tab, the **Webhook** section lets external systems start workflows over HTTP.
+On an agent's **Setup** tab, **Workflow webhook** (next to the approval webhook) lets an external system start this agent's workflows with an HTTP POST. The section starts collapsed. Only the agent owner can change it.
 
-1. Turn the webhook on to edit its settings (settings stay locked while it is off)
-2. Add one or more **routes**. Each route has an optional match condition, a target workflow, and input mappings using `$trigger` expressions (for example `= {{ $trigger.body.id }}`)
-3. Configure **authentication** (API keys and/or HMAC signature verification), an **idempotency** key and window, and **rate limiting**. Key and secret changes apply when you click **Save**
-4. Use **Test** to send a sample payload and inspect route-by-route condition results and dry-run outcomes before going live
+1. Click **Add webhook**. The name uses lower-case letters, digits, and hyphens, for example `order-events`
+2. Turn **Enabled** on. While it is off, calls to the URL return 404 and the routes stay locked
+3. Add **routes**. Each route has a name, an optional condition, a target workflow, and input mappings using `$trigger` expressions (for example `= {{ $trigger.body.id }}`). Routes are checked in order. A route with no condition matches every event, so later routes are never reached
+4. Click **Save**. **Test** sends a JSON body and shows which route matched and the mapped inputs. **Live run** starts that workflow. A test uses the saved webhook, so save first
+5. **Copy URL** or **Copy curl**. Callers send `Authorization: Bearer` with an API key from **Settings → Organization**, the same credential as a [published workflow API](#publish-as-an-api). **Copy curl** expects that key in `APIGENE_API_TOKEN`. The URL serves the live version of this agent, so publish before callers use it
 
-Incoming deliveries are logged under **Monitor → Webhooks**. In **Workflow History**, filter runs by webhook trigger and inspect the trigger payload on each run.
+In **Workflow History**, filter runs by webhook. A delivery is badged **Webhook** and a test is badged **Webhook test**. The run detail shows the route, event, body, and headers.
 
-When you export a **Docker service** from the agent's **Versions** tab, you can include the webhook trigger. The exported service serves `POST /webhook`, lists and reads webhook runs by run ID, and exposes its own OpenAPI document with the service's base URL.
+When you export a **Docker service** from the agent's **Versions** tab, workflows the webhook routes to are included automatically. The service serves `POST /webhook`. Callers send `Authorization: Bearer <SERVICE_API_KEY>`, the same key as the workflow APIs. `GET /webhook/runs` lists those runs, and `GET /webhook/runs/{run_id}` reads one. The OpenAPI document uses the service's base URL. The bundle README describes the webhook when the download includes it.
+
+Design MCP exposes `list_triggers`, `create_trigger`, `update_trigger`, and `delete_trigger`. **Design → Extend** can author the webhook and test it from chat. See [MCP Gateway Tools](/user-guide/mcp-gateway/mcp-gateway-tools).
 
 ## Run a workflow
 
@@ -235,6 +238,8 @@ Common `apigene.*` node types:
 | `workflow` | Run another saved workflow on this agent and wait for its `result` |
 
 Workflows should end in an **output** node so runners get a clear final result.
+
+On a **Result** step, **Advanced** also has **HTTP status code** and **Error message**. The code is 100–599, or an expression that resolves to an integer in that range. A code of 400 or above marks the run failed and is the HTTP status of the [published workflow API](#publish-as-an-api) and of a [downloaded service](#docker-service). The response body includes `http_status` and `error`. Leave both empty and the call keeps its usual status.
 
 ### Code
 

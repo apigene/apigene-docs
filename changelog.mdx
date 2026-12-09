@@ -6,6 +6,40 @@ rss: true
 
 End-user facing changes across Copilot, Agents, Workflows, and MCP Gateway since Apigene 5.0. Internal, infra, and CI-only releases are omitted.
 
+<Update label="December 9, 2026" description="v5.26.25" tags={["Workflows", "Agents", "Self-hosted", "MCP"]}>
+  ## A simpler workflow webhook
+
+  The workflow webhook lives on an agent's **Setup** tab, next to the approval webhook. An external system POSTs to the URL to start a workflow. Callers authenticate with an organization API token.
+
+  ### What's new
+  - **Setup** — **Workflow webhook** starts collapsed. Add a webhook, name it with lower-case letters, digits, and hyphens, turn it on, then add ordered routes (optional condition, target workflow, and `$trigger` input mappings). While it is off, calls to the URL return 404 and the routes stay locked. The URL serves the live agent, so publish before callers use it
+  - **Authentication** — Callers send `Authorization: Bearer` with an API key from **Settings → Organization**, the same credential as a published workflow API. **Copy curl** expects that key in `APIGENE_API_TOKEN`
+  - **Test** — **Test** sends a JSON body and shows which route matched and the mapped inputs. **Live run** starts the workflow. Save first; a test uses the saved webhook
+  - **History** — In **Workflow History**, filter runs by webhook. A delivery and a test are badged, and the run shows the route, event, body, and headers
+  - **Exported service** — Workflows the webhook routes to are included in the Docker download. `POST /webhook`, `GET /webhook/runs`, and `GET /webhook/runs/{run_id}` require `Authorization: Bearer <SERVICE_API_KEY>`. The README mentions the webhook when the download includes it
+  - **MCP** — The agent MCP server exposes `list_triggers`, `create_trigger`, `update_trigger`, and `delete_trigger`. **Design → Extend** can still author the webhook and test it from chat
+
+  ### Improvements
+  - Per-webhook API keys, HMAC signatures, duplicate-delivery skipping, rate limits, and **Monitor → Webhooks** are removed
+  - On the workflow graph, each branch exit is its own handle, and selecting a link highlights that arrow
+</Update>
+
+<Update label="December 9, 2026" description="v5.26.25" tags={["Workflows"]}>
+  ## A Result step can set the HTTP status
+
+  ### What's new
+  - **HTTP status** — On a **Result** step, **Advanced** has **HTTP status code** (100–599, or an expression) and **Error message**. A code of 400 or above marks the run failed. The published workflow API and a downloaded service return that status. The body includes `http_status` and `error`
+</Update>
+
+<Update label="December 9, 2026" description="v5.26.25" tags={["Copilot", "MCP"]}>
+  ## MCP App fullscreen beside the chat, and skills on the agent server
+
+  ### What's new
+  - **Fullscreen** — When an MCP App asks for fullscreen, Copilot opens it in a resizable column beside the chat. The conversation stays in place
+  - **Tool screens** — A screen declared on the tool opens with the tool result
+  - **Skills** — An agent MCP server serves attached skills through the MCP Skills extension (`skills/list`, `skills/get`, and `skill://` resources). `list_skills`, `get_skill`, `get_skill_content`, and `add_skill` stay
+</Update>
+
 <Update label="December 8, 2026" description="v5.26.24" tags={["Workflows", "Agents", "Self-hosted", "MCP"]}>
   ## Webhook triggers for workflows
 
