@@ -42,11 +42,6 @@ Get all context type templates:
 - How to create each type
 - When to use each type
 
-### Skills List
-**URI**: `apigene://{genai_app}/skills`
-
-List all skills available to the agent (metadata summary appropriate for discovery). For creating or updating skills, use the `add_skill` tool (see [MCP Gateway Tools](/user-guide/mcp-gateway/mcp-gateway-tools)).
-
 ## Dynamic Resource Templates
 
 ### App Actions
@@ -83,21 +78,15 @@ Get detailed information about a specific context:
 **Parameters:**
 - `context_id`: The context identifier
 
-### Skill Details (Agent Mode Only)
-**URI**: `apigene://{genai_app}/skills/{skill_id}`
+## Agent skills (Agent Mode Only)
 
-Get skill metadata and optional packaged files (`scripts`, `references`, `assets`) when present. For the full `SKILL.md` body, use the Skill Content resource below or the `get_skill_content` tool.
+Clients that implement the MCP Skills extension (`io.modelcontextprotocol/skills`) discover attached skills with `skills/list` and `skills/get`, then read each file with `resources/read`.
 
-**Parameters:**
-- `skill_id`: The skill identifier
+**SKILL.md URI**: `skill://{name}/SKILL.md`
 
-### Skill Content (Agent Mode Only)
-**URI**: `apigene://{genai_app}/skills/{skill_id}/content`
+Supporting files use the same prefix, for example `skill://{name}/scripts/extract.py`. Directory listings use `resources/directory/read` (for example `skill://{name}/scripts`).
 
-Get the full `SKILL.md` text (front matter and Markdown) for a skill. MIME type is `text/markdown`.
-
-**Parameters:**
-- `skill_id`: The skill identifier
+Tool clients keep using `list_skills`, `get_skill`, `get_skill_content`, and `add_skill`. Creating a skill stays on `add_skill`.
 
 ## MCP App UI Resources
 
@@ -149,13 +138,13 @@ Resources are accessed through standard MCP resource requests. Your MCP client w
 }
 ```
 
-### Example: Listing Skills (Agent Mode)
+### Example: Reading a skill (Agent Mode)
 
 ```json
 {
   "method": "resources/read",
   "params": {
-    "uri": "apigene://my-agent/skills"
+    "uri": "skill://pdf-processing/SKILL.md"
   }
 }
 ```
