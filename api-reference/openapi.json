@@ -13858,6 +13858,12 @@
             ],
             "title": "Proxy Server Url"
           },
+          "ssl_verify": {
+            "type": "boolean",
+            "title": "Ssl Verify",
+            "description": "When true, outbound TLS certificates are verified. When false, self-signed certificates are accepted.",
+            "default": true
+          },
           "model_registry": {
             "anyOf": [
               {
