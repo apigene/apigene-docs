@@ -277,7 +277,7 @@ On **Setup**, open **MCP Client** and pick the external product.
 1. Choose **AWS AgentCore**
 2. Install the AgentCore CLI (`npm install -g @aws/agentcore`), configure AWS credentials, and enable **Claude Sonnet 5.5** for the account in Amazon Bedrock
 3. Open the project folder, or create one with `agentcore create`
-4. Generate an API token on the Setup tab. The harness sends it as the `apigene-api-key` header. Use a token dedicated to this integration; it is stored in the harness configuration in the AWS account
+4. Generate an API token on the Setup tab. That key works only with this agent's live MCP URL: it can read the agent and run its actions, and it cannot change the agent. The harness sends it as the `apigene-api-key` header. It is stored in the harness configuration in the AWS account
 5. Copy the **agentcore add harness** command and run it in the project folder
 6. Run `agentcore deploy`, then `agentcore invoke`
 
@@ -285,7 +285,7 @@ The project name and harness name together must be at most 40 characters. If dep
 
 **IBM watsonx Orchestrate**
 
-1. Choose **IBM watsonx Orchestrate** and generate an API token. Pick a long duration: when the token expires, the Orchestrate connection stops until you update it
+1. Choose **IBM watsonx Orchestrate** and generate an API token. The key works only with this agent's live MCP URL: it can read the agent and run its actions, and it cannot change the agent. Pick a long duration: when the token expires, the Orchestrate connection stops until you update it
 2. In watsonx Orchestrate, open **Connections → Add new connection**. For both Draft and Live, choose API Key authentication sent as a header. The header name is `apigene-api-key`, and the value is the token
 3. Create or open an agent, then **Tools → Add tool → MCP server → Add MCP server → Remote MCP server**
 4. Enter a server name, paste this agent's MCP URL, keep Streamable HTTP, select the connection from step 2, and connect

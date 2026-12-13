@@ -1,6 +1,6 @@
 ---
 title: 'Agent Builder'
-description: 'Create and configure AI agents through Design Agent (Create, Extend, or Mock Mode)'
+description: 'Create and configure AI agents through Design Agent (Create, Extend, Mock Mode, or Navigator)'
 icon: 'wrench'
 ---
 
@@ -8,7 +8,7 @@ icon: 'wrench'
 
 **Design Agent** (documented here as Agent Builder) is a dedicated Copilot mode for designing, listing, inspecting, and configuring agents. Use it when you want to **define** an agent as a resource — instructions, applications, MCP servers, skills, and setup — rather than simply **chat** with one.
 
-Chat mode is for having a conversation (optionally with one agent selected via `@`). Design Agent is for agent management: **Create** a new agent, **Extend** an existing draft with skills, workflows, or UI, or **Mock Mode** to stand up a mock API and an agent on top of it.
+Chat mode is for having a conversation (optionally with one agent selected via `@`). Design Agent is for agent management: **Create** a new agent, **Extend** an existing draft with skills, workflows, or UI, **Mock Mode** to stand up a mock API and an agent on top of it, or **Navigator** to build an agent for a business goal from OpenLegacy Edge.
 
 <Frame>
   <img src="/images/product/agent-builder.png" alt="Agent Builder mode home screen" style={{ borderRadius: '0.5rem' }} />
@@ -19,7 +19,7 @@ Chat mode is for having a conversation (optionally with one agent selected via `
 | | **Chat** | **Design Agent** |
 |---|----------|-------------------|
 | **Purpose** | Ask questions, run tools, use an agent in conversation | Create and configure agents |
-| **Agent selection** | Pick one agent via `@` to shape behavior | **Create** a new agent, **Extend** an existing draft, or **Mock Mode** for a system that does not exist yet |
+| **Agent selection** | Pick one agent via `@` to shape behavior | **Create** a new agent, **Extend** an existing draft, **Mock Mode** for a system that does not exist yet, or **Navigator** for a goal served by OpenLegacy |
 | **Tools available** | Application tools, workflows, MCP actions | Builder tools (search apps, generate instructions, create agent, etc.) |
 | **Best for** | "Read my email", "Summarize this doc" | "Build me a support agent for Slack and Jira" |
 
@@ -29,7 +29,7 @@ If you ask in **Chat** to create an agent, list your agents, or inspect full age
 
 ### From the Design workspace
 
-Switch the sidebar to **Design**, then open **Design Agent** (top of the Design sidebar). Choose **Create**, **Extend**, or **Mock Mode** depending on whether you are defining a new agent, adding to an existing draft, or designing against a mock API.
+Switch the sidebar to **Design**, then open **Design Agent** (top of the Design sidebar). Choose **Create**, **Extend**, **Mock Mode**, or **Navigator** depending on whether you are defining a new agent, adding to an existing draft, designing against a mock API, or starting from a business goal.
 
 Organization members and phones stay in **Live** and do not see Design Agent.
 
@@ -38,7 +38,7 @@ Organization members and phones stay in **Live** and do not see Design Agent.
 On a **new chat** (home), use the **Live** / **Design** toggle:
 
 1. **Live** (Chat) — default conversational mode
-2. **Design** — agent creation and management mode (**Create**, **Extend**, or **Mock Mode**)
+2. **Design** — agent creation and management mode (**Create**, **Extend**, **Mock Mode**, or **Navigator**)
 
 The message input border turns blue in Design Agent so you can tell which mode you are in at a glance.
 
@@ -64,6 +64,7 @@ Agent Builder uses specialized tools to help you end-to-end:
 - **Extend an existing agent** — add a skill, workflow, or generative UI to the draft (publish remains a separate step)
 - **Clone agents** — start from an existing agent as a template
 - **Mock a missing system** — in **Mock Mode**, provision a mock application and an agent that uses it
+- **Navigator** — give a business goal. Navigator asks OpenLegacy Edge which products fit, checks the product servers you have connected, writes a specification, and creates the agent only after you approve go-live
 - **Validate configuration** — check names, instructions, and attachments before saving
 - **Present results** — after creation, shows an agent card and setup instructions for connecting to Claude, Cursor, ChatGPT, and other MCP clients
 
@@ -130,6 +131,15 @@ When the API is not available yet, switch the Design Agent session to **Mock Mod
 - After success, **Try in chat** opens **Live** with a starter prompt
 - You can also attach existing applications to the same agent when you name them
 - **Mock Mode** appears only when a mock service is configured for the deployment. If it is missing, the session stays on **Create**
+
+### Navigator (a goal, then the products that fit)
+
+**Navigator** is always in the Design Agent session toggle. Describe the business goal. Navigator asks OpenLegacy Edge which products serve it, then checks the product servers you already have connected, writes a specification, and creates the agent only after you approve go-live.
+
+- Connect the OpenLegacy Edge MCP server first. Navigator names a product only when Edge returned it for this goal. With Edge disconnected, it says so and stops
+- It reads on its own. It stops for you before a live host and before go-live
+- The created agent is private until you share it
+- The plan panel shows the goal, the steps, the specification, and which products are connected
 
 ## Agent naming guidelines
 

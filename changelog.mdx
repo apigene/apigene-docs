@@ -6,6 +6,46 @@ rss: true
 
 End-user facing changes across Copilot, Agents, Workflows, and MCP Gateway since Apigene 5.0. Internal, infra, and CI-only releases are omitted.
 
+<Update label="December 12, 2026" description="v5.26.28" tags={["Workflows", "Self-hosted"]}>
+  ## The exported workflow service can consume Kafka
+
+  The same webhook routes that start workflows from HTTP also start them from Kafka messages on a downloaded service. You try a message in the webhook editor before anything is deployed.
+
+  ### What's new
+  - **Test** — On the agent **Setup** tab, **Workflow webhook → Test** can run as an **HTTP request** or a **Kafka message**. A Kafka test sends a JSON value, plus an optional key, topic, and headers. **Test** shows the matched route and mapped inputs. **Live run** starts the workflow. Save first
+  - **Routes** — A message is `$trigger`, with `$trigger.source` set to `kafka` (`webhook` for HTTP). The value is `$trigger.body`. The event also has `$trigger.key` and `$trigger.topic`. A condition can tell the two apart, for example `$trigger.source == "kafka"`
+  - **Export** — **Docker service** includes the Kafka settings as commented lines in `runtime.env`. Uncomment `KAFKA_BOOTSTRAP_SERVERS` and `KAFKA_TOPICS` to turn consumption on. The consumer group defaults to `ol-gene-<agent slug>`. The zip README lists the other settings, including SASL, certificates, retries, and a dead-letter topic. Mount certificate files into the container
+  - **Runs** — `GET /api/workflow-apis/{agent}/runs?source=kafka` lists Kafka runs. `source=webhook` lists webhook runs. `GET /api/workflow-apis/{agent}/runs/{run_id}` reads one. Callers send `Authorization: Bearer <SERVICE_API_KEY>`
+</Update>
+
+<Update label="December 12, 2026" description="v5.26.28" tags={["Agents"]}>
+  ## Navigator learns products from OpenLegacy Edge
+
+  ### What's new
+  - **Navigator** — In Design Agent, choose **Navigator** and give a business goal. It asks OpenLegacy Edge which products fit, then checks the product servers you have connected, writes a specification, and creates the agent only after you approve go-live
+  - **Edge** — Connect the Edge MCP server first. Navigator names a product only when Edge returned it for this goal. With Edge disconnected, it says so and stops
+  - **Guardrails** — It reads on its own. It stops for you before a live host and before go-live. The created agent is private until you share it
+</Update>
+
+<Update label="December 10, 2026" description="v5.26.27" tags={["Workflows", "Self-hosted"]}>
+  ## A downloaded workflow service keeps runs by default
+
+  ### What's new
+  - **Local mode** — Leave `TEMPORAL_ADDRESS` blank. The service runs in this process, one file per run, and a restart continues from the last finished node, including an approval pause. The copied run command mounts a volume named after the service on `/data`
+  - **Temporal** — Set `TEMPORAL_ADDRESS` and start the worker container from the same image (`python -m apigene_workflow.worker`). A restart continues from the last finished step, including when the host is lost
+  - **One volume per service** — Runs, OAuth tokens, and metrics share that volume. Two services on one volume do not start. Without a volume the service still runs, and its runs end with the container
+</Update>
+
+<Update label="December 10, 2026" description="v5.26.26" tags={["Settings", "Agents", "MCP"]}>
+  ## API tokens choose what they can do
+
+  ### What's new
+  - **Organization Token** — Under **Settings → Organization**, **Generate Token** asks what the key can read or change, and when it expires (1 day, 1 week, 1 month, 1 year, or no expiration). Write includes read. At least one scope is required. The key cannot change organization settings or create another token
+  - **Scopes** — Agents, Applications, MCP servers, Skills, Contexts, Workflows, Triggers, Connected actions, and Audit (read only). Connected actions grant running calls
+  - **Agent key** — On an agent's **Setup** tab, **Generate Token** is only for that agent's live MCP URL. It can read the agent and run its actions. It cannot change the agent. Context search with that key stays on that agent
+  - **Verify TLS certificates** — Under **Settings → Organization → Advanced**, on by default. Turn it off to accept self-signed certificates on outbound API calls
+</Update>
+
 <Update label="December 9, 2026" description="v5.26.25" tags={["Workflows", "Agents", "Self-hosted", "MCP"]}>
   ## A simpler workflow webhook
 

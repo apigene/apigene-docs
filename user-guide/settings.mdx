@@ -183,6 +183,30 @@ Admins control how much of each workflow run is persisted for the [Workflow Hist
 
 Configure under **Settings → Organization → Workflow Recording**. Dry runs are never persisted. Changes apply to new runs going forward.
 
+### Organization Token
+
+Under **Settings → Organization → Organization Token**, **Generate Token** creates an API key and asks what it can do.
+
+1. Choose **Expires**: **1 day**, **1 week**, **1 month**, **1 year**, or **No expiration**
+2. Check **Read** and **Write** for each area. Write includes read. At least one scope is required
+3. Generate, then copy the key
+
+| Area | Read | Write |
+|------|------|-------|
+| Agents | List and open agents | Create and update agents |
+| Applications | Specs and registered apps | Create and update them |
+| MCP servers | Registered servers and their tools | Create and update them |
+| Skills | Skill files attached to agents | Create and update them |
+| Contexts | Context documents | Create and update them |
+| Workflows | Definitions and runs | Create and update them |
+| Triggers | Schedules and webhooks | Create and update them |
+| Connected actions | — | Run calls into connected systems |
+| Audit | The organization audit log | — |
+
+The key cannot change organization settings or create another token.
+
+On an agent's **Setup** tab, **Generate Token** is a different key: it works only with that agent's live MCP URL. It can read the agent and run its actions, and it cannot change the agent. Context search with that key stays on that agent. Use it for a client such as Claude, AgentCore, or watsonx Orchestrate. Use an **Organization Token** when a caller needs a chosen set of areas, such as a published workflow API.
+
 ### Organization Advanced Settings
 
 Under **Settings → Organization** (Advanced), admins can also configure:
