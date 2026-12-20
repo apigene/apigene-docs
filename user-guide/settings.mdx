@@ -202,10 +202,11 @@ Under **Settings → Organization → Organization Token**, **Generate Token** c
 | Triggers | Schedules and webhooks | Create and update them |
 | Connected actions | — | Run calls into connected systems |
 | Audit | The organization audit log | — |
+| System | List and read cache keys | Delete a cache key or clear the tenant cache |
 
-The key cannot change organization settings or create another token.
+The key cannot change organization settings or create another token. A signed-in member still cannot call the cache APIs; those calls need an Organization Token with **System**.
 
-On an agent's **Setup** tab, **Generate Token** is a different key: it works only with that agent's live MCP URL. It can read the agent and run its actions, and it cannot change the agent. Context search with that key stays on that agent. Use it for a client such as Claude, AgentCore, or watsonx Orchestrate. Use an **Organization Token** when a caller needs a chosen set of areas, such as a published workflow API.
+On an agent's **Setup** tab, **Generate Token** is a different key: it works only with that agent's live MCP URL. It can read the agent and run its actions, and it cannot change the agent. Context search with that key stays on that agent. Use it for a client such as Claude, AgentCore, or watsonx Orchestrate. Use an **Organization Token** when a caller needs a chosen set of areas, such as a published workflow API. A workflow webhook uses a third key: **Generate token** on that agent's **Workflow webhook**. That token can only send events to this agent's webhook. See [Webhook triggers](/user-guide/workflows#webhook-triggers).
 
 ### Organization Advanced Settings
 
@@ -220,6 +221,7 @@ Under **Settings → Organization** (Advanced), admins can also configure:
 **Interaction Caching**
 - Enable Redis-backed caching of API responses
 - Configure TTL (seconds) and whether GET, POST, or both are cached
+- An Organization Token with **System** can list, read, delete, and clear cache keys. A signed-in member cannot
 
 **JSON Compression**
 - Compress large JSON payloads before they reach the model
@@ -527,9 +529,21 @@ Apigene Copilot supports multiple auth backends via `NEXT_PUBLIC_AUTH_PROVIDER`:
 
 Configure the matching environment variables in your deployment. Contact your administrator for sign-in URLs and client setup.
 
+With Apigene auth, sign-up asks for an organization name. Use letters, digits, `-`, and `_`. Spaces and `/ \ . " $` are refused.
+
 With Keycloak, sign-up is off. A user with no organization is signed out, with an explanation of why. Sign-out ends the Keycloak session.
 
 On a self-hosted install, `/docs` (Swagger) is served by the installation.
+
+### Single-container install (Self-Hosted)
+
+OL Gene can run as one container: the UI, API, MCP gateway, MongoDB, and cache. Only port 8080 is published.
+
+1. Unpack `apigene-<version>-linux-amd64.tar.gz` and run `./olgene setup`, or `docker run -d -p 8080:8080 apigene:<version>`
+2. Open `http://localhost:8080` and create the first email and password
+3. Add a model provider key under **Settings → Organization**
+
+Data stays in the Docker volume `apigene_data`. `./olgene start`, `stop`, `status`, `logs`, and `test` cover day-to-day work. The archive `INSTALL.md` has ports, TLS, upgrade, and the CPU AVX requirement.
 
 ### OnPrem license (Self-Hosted)
 

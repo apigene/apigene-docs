@@ -6,6 +6,45 @@ rss: true
 
 End-user facing changes across Copilot, Agents, Workflows, and MCP Gateway since Apigene 5.0. Internal, infra, and CI-only releases are omitted.
 
+<Update label="December 20, 2026" description="v5.27.0" tags={["Self-hosted", "Copilot", "MCP"]}>
+  ## OL Gene runs as one container
+
+  A self-hosted install can run the UI, API, MCP gateway, MongoDB, and cache in a single container. Only port 8080 is published.
+
+  ### What's new
+  - **Archive** — Unpack `apigene-<version>-linux-amd64.tar.gz` and run `./olgene setup`. Data stays in the Docker volume `apigene_data`. The image name is `apigene`
+  - **Docker** — `docker load -i apigene-images.tar.gz` then `docker run -d -p 8080:8080 apigene:<version>`, or pull `public.ecr.aws/apigene/apigene:<version>`
+  - **Day to day** — `./olgene start`, `stop`, `status`, `logs`, and `test`. Logs are also at `/log-viewer`. The first visit creates the administrator account
+
+  ### Improvements
+  - The chat composer stays short enough that the menu above it remains on screen
+  - The MCP server connection dialog scrolls the tool list and the security form
+</Update>
+
+<Update label="December 17, 2026" description="v5.26.33" tags={["Settings", "Self-hosted"]}>
+  ## Organization names, and a System scope for cache APIs
+
+  ### What's new
+  - **Organization name** — Sign-up accepts letters, digits, `-`, and `_`. Spaces, `/`, `\`, `.`, `"`, `$`, and NUL are refused. The name plus the install prefix must fit in 63 bytes
+  - **System** — Under **Settings → Organization → Organization Token**, **System** grants the cache APIs. Read lists and opens keys. Write deletes a key or clears the tenant cache. A signed-in member still cannot call those APIs
+</Update>
+
+<Update label="December 16, 2026" description="v5.26.31" tags={["Workflows", "Agents", "MCP"]}>
+  ## A webhook token for one agent
+
+  The agent owner can mint a token that only sends events to that agent's workflow webhook. An Organization Token from Settings cannot start the webhook.
+
+  ### What's new
+  - **Generate token** — On the agent **Setup** tab, **Workflow webhook → Generate token** asks when the token expires: 30 days, 90 days (the default), 365 days, or no expiry (10 years). The token is shown once. It cannot be revoked, so a leaked token works until it expires
+  - **Callers** — Send `Authorization: Bearer` with that token. The token dialog copies a curl command that already includes it. Put the same token in `APIGENE_API_TOKEN` when you use **Copy curl**
+  - **Navigator** — Register OpenLegacy Edge as an MCP server named exactly `edge-general-mcp`, then sign in. Other Edge servers in the organization are ignored. Without that server, Navigator says Edge is not connected and stops
+  - **OL Terminal** — A FastMCP tool result now paints the host screen in OL Terminal
+
+  ### Improvements
+  - The **Docker service** download dialog no longer lists Kafka. The zip README and `runtime.env` still document Kafka for the exported service
+  - A workflow run opens generative UI only when that run bound a template
+</Update>
+
 <Update label="December 12, 2026" description="v5.26.28" tags={["Workflows", "Self-hosted"]}>
   ## The exported workflow service can consume Kafka
 

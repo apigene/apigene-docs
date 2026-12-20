@@ -136,7 +136,7 @@ When the API is not available yet, switch the Design Agent session to **Mock Mod
 
 **Navigator** is always in the Design Agent session toggle. Describe the business goal. Navigator asks OpenLegacy Edge which products serve it, then checks the product servers you already have connected, writes a specification, and creates the agent only after you approve go-live.
 
-- Connect the OpenLegacy Edge MCP server first. Navigator names a product only when Edge returned it for this goal. With Edge disconnected, it says so and stops
+- Register OpenLegacy Edge as an MCP server named exactly `edge-general-mcp` (`https://edge.openlegacy.com/mcp`) and complete its sign-in. Other Edge servers in the organization are ignored. Navigator names a product only when Edge returned it for this goal. Without that server, it says Edge is not connected and stops
 - It reads on its own. It stops for you before a live host and before go-live
 - The created agent is private until you share it
 - The plan panel shows the goal, the steps, the specification, and which products are connected

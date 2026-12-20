@@ -616,6 +616,8 @@ Execute a workflow.
 - `include_data` (boolean, optional): Include per-step traces (needed to **Simulate** in Copilot)
 - `dry_run` (boolean, optional): Walk the graph without live API / MCP / LLM side effects
 
+A run opens generative UI only when that workflow bound a template. A plain result does not open the viewer.
+
 **Example:**
 ```json
 {
