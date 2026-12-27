@@ -134,9 +134,9 @@ To connect a remote MCP server instead of a spec or WSDL:
 When you install an OpenAPI-based application, Apigene:
 
 1. **Checks LLM configuration**
-   - Installing or reindexing an application requires at least one model provider configured for the organization
-   - A spec file that already includes its summary and agentic metadata installs without that key. The form says so and asks for the application name
-   - If no provider is configured and the file is not one of those bundles, complete [Settings → AI Models](/user-guide/settings) first, then retry
+   - Installing or reindexing an application requires a model chosen under **Settings → Organization → AI Provider Configuration → Model for backend tasks**
+   - A spec file that already includes its summary and agentic metadata installs without that selection. The form says so and asks for the application name
+   - If no backend model is selected and the file is not one of those bundles, complete [Settings](/user-guide/settings) first, then retry
 
 2. **Validates the specification** (or converts Postman or WSDL → OpenAPI first)
 
@@ -367,11 +367,12 @@ Reindex regenerates MCP tool metadata from the current OpenAPI specification. Us
 **How to reindex**
 
 1. Open **Applications** → select the application
-2. Use the **MCP Tools** / metadata area **Reindex** action
-3. Watch status: queued → in progress → success or failure
-4. Keep an organization model provider configured — reindex requires LLM access for agentic metadata
+2. On the **Metadata** tab, click **Reindex**. The button stays available after tools exist, except for global applications
+3. Confirm. The dialog warns that edits to generated descriptions, parameters, responses, and priorities are replaced. LLM hints, custom fields, and response projections are kept
+4. Watch status: queued → in progress → success or failure
+5. Keep a model selected under **Model for backend tasks** — reindex uses that model for agentic metadata
 
-While reindex runs, the UI may show progress labels such as “Reindexing queued” or “Reindexing in progress”. Do not delete the application mid-run.
+While reindex runs, the UI may show progress labels such as “Reindexing queued” or “Reindexing in progress”. Do not delete the application mid-run. A failed reindex shows the provider's reason and leaves the stored tools in place. A partial run reports how many tools were updated.
 
 OpenAPI applications are exposed as Apigene MCP tools for agents and the gateway. That is separate from installing a [native MCP server](/user-guide/mcp-servers). Programmatic creation of an MCP server record from an API name is also available via the [MCP Server API](/api-reference/mcp-server/mcp-create-from-api).
 

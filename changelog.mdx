@@ -6,6 +6,63 @@ rss: true
 
 End-user facing changes across Copilot, Agents, Workflows, and MCP Gateway since Apigene 5.0. Internal, infra, and CI-only releases are omitted.
 
+<Update label="December 27, 2026" description="v5.31.0" tags={["Self-hosted"]}>
+  ## Helm install uses the ol-gene chart
+
+  ### What's new
+  - **Helm** — The chart and the release are named `ol-gene`. Install with `helm upgrade --install ol-gene ol-gene-<version>.tgz --namespace ol-gene`. The chart file in the archive is `ol-gene-<version>.tgz`. Port-forward from namespace `ol-gene`
+</Update>
+
+<Update label="December 23, 2026" description="v5.28.4" tags={["Settings", "Applications"]}>
+  ## Choose the model for backend tasks
+
+  Application metadata and other internal tasks use a model you pick, from any configured provider.
+
+  ### What's new
+  - **Model for backend tasks** — Under **Settings → Organization → AI Provider Configuration**, choose a model and click **Test**. Installing or reindexing an application needs this selection. Removing that provider asks you to pick another before **Save**
+  - **Any provider** — These tasks no longer need an OpenAI key or a fixed OpenAI model. A workflow **LLM** step keeps the model chosen on that step
+
+  ### Improvements
+  - Saving a Bedrock or OpenRouter provider reloads its model list, including the models offered for backend tasks
+</Update>
+
+<Update label="December 23, 2026" description="v5.28.4" tags={["Applications"]}>
+  ## Reindex an application that already has tools
+
+  ### What's new
+  - **Reindex** — On an application's **Metadata** tab, **Reindex** stays available after tools exist, except for global applications. The dialog warns that edits to generated descriptions, parameters, responses, and priorities are replaced. LLM hints, custom fields, and response projections are kept
+  - **Failure** — A failed reindex shows the provider's reason and leaves the stored tools in place. A partial run reports how many tools were updated
+</Update>
+
+<Update label="December 23, 2026" description="v5.28.4" tags={["Copilot"]}>
+  ## Chat marks the kind of work on your message
+
+  ### What's new
+  - **Activity** — A user message can show a small reaction for the work it asks for, such as a question, a search, or email. The pill appears when that kind of work changes from the previous turn. Hover for the label
+</Update>
+
+<Update label="December 22, 2026" description="v5.28.2" tags={["Self-hosted"]}>
+  ## The single-container install runs on OpenShift
+
+  ### What's new
+  - **Arbitrary user** — The `ol-gene` container starts as a random non-root user in group 0, which is what OpenShift assigns. Logs fall back when the log directory is not writable
+</Update>
+
+<Update label="December 20, 2026" description="v5.28.1" tags={["Self-hosted"]}>
+  ## License files can cover more than one product
+
+  ### What's new
+  - **License file** — Under **Settings → Organization → OnPrem License**, upload either a single-product file or a multi-product file. When the file has both, the `ol-gene` entry is used
+</Update>
+
+<Update label="December 20, 2026" description="v5.27.1" tags={["Self-hosted"]}>
+  ## Single-container and Compose archives use the ol-gene names
+
+  ### What's new
+  - **Single container** — Unpack `ol-gene-docker-<version>-linux-amd64.tar.gz` and run `./olgene setup`, or `docker run -d -p 8080:8080 ol-gene:<version>`. From the registry, pull `public.ecr.aws/apigene/ol-gene:<version>`
+  - **Compose** — The on-prem archive is `ol-gene-docker-compose-<version>-linux-amd64.tar.gz`
+</Update>
+
 <Update label="December 20, 2026" description="v5.27.0" tags={["Self-hosted", "Copilot", "MCP"]}>
   ## OL Gene runs as one container
 

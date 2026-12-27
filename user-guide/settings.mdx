@@ -128,6 +128,13 @@ Configure AI model preferences and access.
 - On each model provider, expand **Extra headers** to send additional request headers on every call (for example Anthropic `anthropic-workspace-id`)
 - Empty names are ignored; headers are stored with the provider config and applied in Copilot
 
+**Model for backend tasks**
+- Under **Settings → Organization → AI Provider Configuration**, choose the model used to generate application metadata and for other internal tasks
+- The list includes models from every saved provider. Click **Test** to confirm the model answers. The test uses the saved provider keys
+- Installing or reindexing an application needs this selection. Very small models may produce poor metadata
+- Removing the provider of the selected model asks you to choose another before **Save**
+- Saving a Bedrock or OpenRouter provider reloads its model list
+
 **Reasoning Effort**
 - Organization-wide setting for how much supported models think before answering
 - Options: None, Low, Medium, High
@@ -549,7 +556,7 @@ Data stays in the Docker volume `apigene_data`. `./olgene start`, `stop`, `statu
 
 An OnPrem install runs for **30 days** without a license file. The license covers the **whole installation**, not one organization. An organization admin applies it under **Settings → Organization → OnPrem License**:
 
-1. Choose the `.license` file from OpenLegacy
+1. Choose the `.license` file from OpenLegacy. A single-product file and a multi-product file are both accepted
 2. Upload it
 
 A valid file ends the trial. The screen shows who it is licensed to, when it was issued, and when it expires. Uploading another file replaces the current license. An expired or invalid file is shown on the same screen, and the installation stays locked until a valid file is applied.
