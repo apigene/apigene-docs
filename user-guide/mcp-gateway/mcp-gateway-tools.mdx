@@ -30,6 +30,30 @@ Get the complete agent instructions and capabilities.
 }
 ```
 
+### job_fetch
+
+Claim the next ready job for this agent. Registered on the **live** agent MCP URL only when **Job source** is enabled on Setup. Design MCP does not expose it. Default is off.
+
+**Available in:** Agent live mode, when the job source is enabled
+
+**Parameters:** None. The agent name comes from the MCP URL. Apigene POSTs that name to the configured fetch URL so a shared job service can pick the right queue.
+
+**Returns:** `{ "job": { ... } }` or `{ "job": null }` when the queue is empty
+
+### job_update
+
+Report progress for a job claimed with `job_fetch`. Registered with `job_fetch` only when the job source is enabled.
+
+**Available in:** Agent live mode, when the job source is enabled
+
+**Parameters:**
+- `job_id` (string, required): Id from `job_fetch`
+- `status` (string, required): `in_progress`, `done`, or `failed`
+- `message` (string, optional): Progress note. Required when `status` is `failed`
+- `result` (object, optional): Required when `status` is `done`
+
+The update POST includes the agent name, `job_id`, `status`, `message`, and `result`.
+
 ### list_available_apps
 
 List all available applications in the agent.
@@ -709,6 +733,8 @@ Author templates in the Copilot **Agents** editor (**Generative UI** tab) or ent
 | `show_generative_ui_from_template` | ✅* | ✅* | ✅* |
 | `get_instructions` | — | ✅ | ✅ |
 | `list_available_apps` | — | ✅ | ✅ |
+| `job_fetch` | — | ✅* | — |
+| `job_update` | — | ✅* | — |
 | `list_contexts` | — | ✅ | ✅ |
 | `get_context` | — | ✅ | ✅ |
 | `search_contexts` | — | ✅ | ✅ |
@@ -729,7 +755,7 @@ Author templates in the Copilot **Agents** editor (**Generative UI** tab) or ent
 | `update_trigger` | — | — | ✅ |
 | `delete_trigger` | — | — | ✅ |
 
-\* Requires MCP App UI / generative UI features to be enabled on your deployment. Individual tools can also be disabled per agent via **Setup** → MCP tool toggles in the Agents editor.
+\* Requires MCP App UI / generative UI features to be enabled on your deployment. Individual tools can also be disabled per agent via **Setup** → MCP tool toggles in the Agents editor. `job_fetch` and `job_update` appear on live agent MCP only when **Job source** is enabled.
 
 **Agent design** tools (`add_skill`, `add_context`, workflow create/update/delete, trigger management tools, `show_generative_ui`, and generative UI template create/update/delete) are registered for the agent creator and hidden from other users in live MCP. Details: [Design-mode vs live-mode tools](/user-guide/mcp-gateway/mcp-gateway-modes#design-mode-vs-live-mode-tools).
 
