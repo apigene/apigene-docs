@@ -17,7 +17,7 @@ The public submit portal is optional. Turn it on when people should submit a job
 Open **Design → Jobs** (`/job-queue`) to list every queue.
 
 1. Create a queue. The editor opens on **General**. Set the name and description there. The name uses lowercase letters, numbers, hyphens, and underscores only, so it stays safe in API calls. Job type names follow the same rule. An agent is optional.
-2. **Job types** edits the form and shows the submit request as JSON. Field names use lowercase letters, numbers, hyphens, and underscores only. The JSON includes every request key, including `files`. When the type has no file field, `files` is `[]`. Each file field adds a sample name such as `file.pdf`. **Portal** configures the optional public page and preview. **API** shows the submit URL, generates a submit token, and shows a sample curl for the selected job type. **Email** and **SFTP** are placeholders and are not implemented yet.
+2. **Job types** edits the form and shows the submit request as JSON. Field names use lowercase letters, numbers, hyphens, and underscores only. The JSON includes every request key, including `files`. When the type has no file field, `files` is `[]`. Each file field adds a sample name such as `file.pdf`. **Portal** configures the optional public page and preview. **API** shows the submit URL, generates a submit token, and shows a sample curl for the selected job type. **Email** connects a Google Workspace or Microsoft 365 mailbox. **SFTP** is a placeholder and is not implemented yet.
 3. Attach an agent from the searchable list. Agents already attached to another queue are hidden. You can reassign or detach later; jobs stay with the queue.
 4. Save. Queue settings apply immediately. You do not publish an agent to change the queue.
 
@@ -38,6 +38,25 @@ Send a job token in `Authorization: Bearer`. The token can submit and read jobs 
 The queue must be enabled. Submit works with or without an attached agent.
 
 If the queue has job types and the request names a `job_type`, Gene checks the required fields and files. A request that omits `job_type` is still accepted, so existing integrations keep working.
+
+## Email intake
+
+Each organization creates its own Google Cloud or Microsoft Entra app and pastes the client id and secret on the **Email** tab. Gene does not ship a shared OAuth app.
+
+Register this redirect URI on that app:
+
+`{backend}/api/queues/mail/callback`
+
+The Email tab shows the exact URI for this deployment, with a copy icon.
+
+1. Choose **Google Workspace** or **Microsoft 365**.
+2. Paste the client id and secret, then save.
+3. Click **Connect** and sign in with the mailbox that should receive the work. Gene watches that account's Inbox.
+4. Optionally set a default job type and a comma-separated list of allowed senders.
+
+Google needs the Gmail API, with `gmail.readonly` and `gmail.modify`. Microsoft needs `offline_access`, `User.Read`, `Mail.Read`, and `Mail.ReadWrite`. An admin may need to consent to those Microsoft permissions for the tenant.
+
+Gene polls the Inbox about once a minute. A new message becomes a job with `source: email`, the sender in `from`, the subject, the plain-text body, and attachments that fit the job file limits. Required job-type fields are not filled from the mail; the agent reads the body and files. Disconnect drops the tokens. The client id and secret can stay.
 
 ## Public portal
 
