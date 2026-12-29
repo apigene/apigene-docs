@@ -1,0 +1,39 @@
+---
+title: 'Agent jobs'
+description: 'Queue work for an agent, optionally publish a public submit portal, and keep API submit'
+icon: 'list-todo'
+---
+
+## Overview
+
+An agent can own a job queue. External systems add jobs with `POST /api/agent/{agent_id}/jobs`. A harness connected to the agent's live MCP URL claims the next job with `job_fetch` and reports with `job_update`.
+
+The public submit portal is optional. Turn it on when people should submit a job from a link without signing in to Gene. API submit stays available whether the portal is on or off.
+
+## Configure jobs
+
+Open the agent and select the **Jobs** tab.
+
+1. Turn the job queue on.
+2. Add job types if submitters should fill a form: name, components (text fields and file uploads), and an instruction for the agent.
+3. Choose the portal page layout: Card or Full page.
+4. Save, then publish the agent. The live queue uses the published types.
+5. Copy the submit URL and create a submit token for API clients.
+
+The portal switch is separate. Enable it only when you want a public page at `/j/{publicKey}`. The portal never exposes the submit token.
+
+## Submit from the API
+
+`POST /api/agent/{agent_id}/jobs` accepts JSON, or multipart form data with files in `files` and `payload` as JSON text.
+
+Send a job token in `Authorization: Bearer`. The token can submit and read jobs for that agent only.
+
+If the agent has job types and the request names a `job_type`, Gene checks the required fields and files. A request that omits `job_type` is still accepted, so existing integrations keep working.
+
+## Public portal
+
+When the portal is enabled and the agent is published, anyone with the link can pick a job type, fill the fields, attach files, and submit. The page returns a job id. It does not list the queue.
+
+## Files
+
+Jobs accept PDF, images, text, Markdown, CSV, and JSON, up to 10 MB each and 14 MB per job. Gene keeps the original file so you can open it from the Jobs page.
