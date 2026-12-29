@@ -20,6 +20,7 @@ Open **Design → Jobs** (`/job-queue`) to list every queue.
 2. **Job types** edits the form and shows the submit request as JSON. Field names use lowercase letters, numbers, hyphens, and underscores only. The JSON includes every request key, including `files`. When the type has no file field, `files` is `[]`. Each file field adds a sample name such as `file.pdf`. **Portal** configures the optional public page and preview. **API** shows the submit URL, generates a submit token, and shows a sample curl for the selected job type. **Email** connects a Google Workspace or Microsoft 365 mailbox. **SFTP** connects a customer SFTP drop folder.
 3. Attach an agent from the searchable list. Agents already attached to another queue are hidden. You can reassign or detach later; jobs stay with the queue.
 4. Save. Queue settings apply immediately. You do not publish an agent to change the queue.
+5. Delete a queue from the list. Confirming permanently removes the queue, its jobs and files, and stops the public portal, API submit, email intake, and SFTP intake. An attached agent is detached and kept.
 
 One agent can have at most one attached queue. One queue attaches to at most one agent.
 
@@ -27,7 +28,7 @@ One agent can have at most one attached queue. One queue attaches to at most one
 
 Open **Monitor → Job Run** (`/jobs`) to see waiting, in-work, done, and failed counts for every queue, including queues that are still collecting jobs without an agent.
 
-Open a queue to add a job, retry or close a failed job, cancel a waiting job, and inspect job details.
+Open a queue to retry or close a failed job, cancel a waiting job, and inspect job details.
 
 ## Submit from the API
 
