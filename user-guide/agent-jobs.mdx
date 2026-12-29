@@ -16,8 +16,8 @@ The public submit portal is optional. Turn it on when people should submit a job
 
 Open **Design → Jobs** (`/job-queue`) to list every queue.
 
-1. Create a queue with a name and description. An agent is optional.
-2. Open the queue to turn it on, add job types, configure the optional public portal, and create a submit token.
+1. Create a queue. The editor opens on **General**. Set the name and description there. The name uses lowercase letters, numbers, hyphens, and underscores only, so it stays safe in API calls. Job type names follow the same rule. An agent is optional.
+2. **Job types** edits the form and shows the submit request as JSON. Field names use lowercase letters, numbers, hyphens, and underscores only. The JSON includes every request key, including `files`. When the type has no file field, `files` is `[]`. Each file field adds a sample name such as `file.pdf`. **Portal** configures the optional public page and preview. **API** shows the submit URL, token, and curl. **Email** and **SFTP** are placeholders and are not implemented yet.
 3. Attach an agent from the searchable list. Agents already attached to another queue are hidden. You can reassign or detach later; jobs stay with the queue.
 4. Save. Queue settings apply immediately. You do not publish an agent to change the queue.
 
