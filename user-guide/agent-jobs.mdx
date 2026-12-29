@@ -1,40 +1,54 @@
 ---
 title: 'Agent jobs'
-description: 'Queue work for an agent, optionally publish a public submit portal, and keep API submit'
+description: 'Create a job queue, collect work before an agent exists, then attach an agent to claim jobs'
 icon: 'list-todo'
 ---
 
 ## Overview
 
-An agent can own a job queue. External systems add jobs with `POST /api/agent/{agent_id}/jobs`. A harness connected to the agent's live MCP URL claims the next job with `job_fetch` and reports with `job_update`.
+A job queue is independent of any agent. Create the queue first, accept jobs from a public portal or `POST /api/queues/{queue_id}/jobs`, then attach one agent when it is ready to claim the work.
+
+Jobs that arrive while the queue is unattached wait as `ready`. After attach, a harness connected to the agent's live MCP URL claims the next job with `job_fetch` and reports with `job_update`.
 
 The public submit portal is optional. Turn it on when people should submit a job from a link without signing in to Gene. API submit stays available whether the portal is on or off.
 
-## Configure jobs
+## Design → Jobs
 
-Open the agent and select the **Jobs** tab.
+Open **Design → Jobs** (`/job-queue`) to list every queue.
 
-1. Turn the job queue on.
-2. Add job types if submitters should fill a form: name, components (text fields and file uploads), and an instruction for the agent.
-3. Save the agent, then publish it. The live queue uses the published types.
-4. Copy the submit URL and create a submit token for API clients.
+1. Create a queue with a name and description. An agent is optional.
+2. Open the queue to turn it on, add job types, configure the optional public portal, and create a submit token.
+3. Attach an agent from the searchable list. Agents already attached to another queue are hidden. You can reassign or detach later; jobs stay with the queue.
+4. Save. Queue settings apply immediately. You do not publish an agent to change the queue.
 
-The portal switch is separate. Enable it only when you want a public page at `/j/{publicKey}`. The portal never exposes the submit token.
+One agent can have at most one attached queue. One queue attaches to at most one agent.
 
-When the portal is on, set the page appearance: logo, accent color, header, and Light or Dark surface.
+## Monitor → Job Run
+
+Open **Monitor → Job Run** (`/jobs`) to see waiting, in-work, done, and failed counts for every queue, including queues that are still collecting jobs without an agent.
+
+Open a queue to add a job, retry or close a failed job, cancel a waiting job, and inspect job details.
 
 ## Submit from the API
 
-`POST /api/agent/{agent_id}/jobs` accepts JSON, or multipart form data with files in `files` and `payload` as JSON text.
+`POST /api/queues/{queue_id}/jobs` accepts JSON, or multipart form data with files in `files` and `payload` as JSON text.
 
-Send a job token in `Authorization: Bearer`. The token can submit and read jobs for that agent only.
+Send a job token in `Authorization: Bearer`. The token can submit and read jobs for that queue only.
 
-If the agent has job types and the request names a `job_type`, Gene checks the required fields and files. A request that omits `job_type` is still accepted, so existing integrations keep working.
+The queue must be enabled. Submit works with or without an attached agent.
+
+If the queue has job types and the request names a `job_type`, Gene checks the required fields and files. A request that omits `job_type` is still accepted, so existing integrations keep working.
 
 ## Public portal
 
-When the portal is enabled and the agent is published, anyone with the link can pick a job type, fill the fields, attach files, and submit. The page returns a job id. It does not list the queue.
+When the portal is enabled and the queue is on, anyone with the link at `/j/{publicKey}` can pick a job type, fill the fields, attach files, and submit. The page returns a job id. It does not list the queue.
+
+## Agent Setup
+
+The agent editor no longer has a Jobs tab. **Setup** points at the attached queue, or at Design → Jobs when none is attached.
+
+Live MCP exposes `job_fetch` and `job_update` only when the live agent has an attached enabled queue. Design MCP does not.
 
 ## Files
 
-Jobs accept PDF, images, text, Markdown, CSV, and JSON, up to 10 MB each and 14 MB per job. Gene keeps the original file so you can open it from the Jobs page.
+Jobs accept PDF, images, text, Markdown, CSV, and JSON, up to 10 MB each and 14 MB per job. Gene keeps the original file so you can open it from Job Run.
