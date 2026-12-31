@@ -156,10 +156,11 @@ Choose which applications and tools your agent can access:
 - Useful for least-privilege agents that should only call specific operations
 
 **Job queue**
+- A queue turns inbound requests into jobs: one request, with its text, fields, and files
 - Queues live in **Design → Jobs**. Create and fill a queue before an agent exists
 - Attach the queue to this agent from the queue page. Setup points at the attached queue
 - Live MCP exposes `job_fetch` and `job_update` only when the live agent has an attached enabled queue. Design MCP does not
-- API clients `POST` a job to `/api/queues/{queue_id}/jobs` with a submit token
+- Jobs can arrive from the public portal, API submit, email intake, or SFTP intake
 - See [Agent jobs](/user-guide/agent-jobs)
 
 **Default Toolkit**

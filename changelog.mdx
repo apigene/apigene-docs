@@ -6,6 +6,20 @@ rss: true
 
 End-user facing changes across Copilot, Agents, Workflows, and MCP Gateway since Apigene 5.0. Internal, infra, and CI-only releases are omitted.
 
+<Update label="December 31, 2026" description="v5.32.0" tags={["Agents", "Copilot", "MCP"]}>
+  ## Job queues for agents
+
+  Inbound requests become tracked jobs. A queue collects them from a portal, API, email, or SFTP, even before an agent exists. Attach the agent when it is ready: it claims each job, does the work, and reports the outcome. Job Run shows the backlog, the cycle time, and what failed.
+
+  ### What's new
+  - **Design → Jobs** — Create a queue, set job types, and turn the queue on. The name uses lowercase letters, numbers, hyphens, and underscores. Attach one agent from **General**. Agents already attached to another queue are hidden. Delete asks first, then removes the queue, its jobs, and its files. An attached agent is kept
+  - **Intake** — Jobs can arrive from an optional public portal at `/j/{publicKey}`, from `POST /api/queues/{queue_id}/jobs` with a submit token, from a Google Workspace or Microsoft 365 Inbox, or from a customer SFTP drop folder. The **API** tab generates the token and a sample curl. Email subject rules and SFTP filename rules pick the job type
+  - **Generator** — On **Design → Jobs**, **Generator** writes sample jobs from a story or a prompt, previews each inquiry, and adds them to a new demo queue or a queue you already have
+  - **Monitor → Job Run** — See waiting, in-work, done, and failed counts for every queue, including queues with no agent. Open a queue for success rate, median cycle time, waiting jobs, and the oldest wait. Open a job to read the inquiry, retry or close a failure, or cancel a waiting job
+  - **Agent** — Live MCP exposes `job_fetch` and `job_update` only when the live agent has an attached enabled queue. **Setup** points at that queue. A workflow with a `job` input that is run with `job_id` receives the whole claimed job
+  - **Automate Jobs** — In Design Agent, choose **Automate Jobs** and a queue. The session sorts untyped waiting jobs into types, then proposes a mock service, an agent, and a workflow per type. You approve both steps. After publish, a chat works through the queue. The workflows call only that mock service
+</Update>
+
 <Update label="December 27, 2026" description="v5.31.0" tags={["Self-hosted"]}>
   ## Helm install uses the ol-gene chart
 

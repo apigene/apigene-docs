@@ -32,27 +32,28 @@ Get the complete agent instructions and capabilities.
 
 ### job_fetch
 
-Claim the next ready job for this agent. Registered on the **live** agent MCP URL only when **Job source** is enabled on Setup. Design MCP does not expose it. Default is off.
+Claim the next ready job for this agent. Registered on the **live** agent MCP URL only when the live agent has an attached enabled queue. Design MCP does not expose it.
 
-**Available in:** Agent live mode, when the job source is enabled
+**Available in:** Agent live mode, when the agent has an attached enabled queue
 
-**Parameters:** None. The agent name comes from the MCP URL. Apigene POSTs that name to the configured fetch URL so a shared job service can pick the right queue.
+**Parameters:** None. The agent name comes from the MCP URL.
 
-**Returns:** `{ "job": { ... } }` or `{ "job": null }` when the queue is empty
+**Returns:** `{ "job": { ... } }` or `{ "job": null }` when the queue is empty. A claimed job includes `job_id` and `claim_id`. Pass that `claim_id` to every `job_update` for the job. A claim expires after 15 minutes without an update.
 
 ### job_update
 
-Report progress for a job claimed with `job_fetch`. Registered with `job_fetch` only when the job source is enabled.
+Report progress for a job claimed with `job_fetch`. Registered with `job_fetch` only when the live agent has an attached enabled queue.
 
-**Available in:** Agent live mode, when the job source is enabled
+**Available in:** Agent live mode, when the agent has an attached enabled queue
 
 **Parameters:**
 - `job_id` (string, required): Id from `job_fetch`
+- `claim_id` (string, required): Claim id from `job_fetch`
 - `status` (string, required): `in_progress`, `done`, or `failed`
 - `message` (string, optional): Progress note. Required when `status` is `failed`
 - `result` (object, optional): Required when `status` is `done`
 
-The update POST includes the agent name, `job_id`, `status`, `message`, and `result`.
+A `done` or `failed` update also returns `jobs_waiting`, the number of jobs still in the queue.
 
 ### list_available_apps
 
@@ -755,7 +756,7 @@ Author templates in the Copilot **Agents** editor (**Generative UI** tab) or ent
 | `update_trigger` | — | — | ✅ |
 | `delete_trigger` | — | — | ✅ |
 
-\* Requires MCP App UI / generative UI features to be enabled on your deployment. Individual tools can also be disabled per agent via **Setup** → MCP tool toggles in the Agents editor. `job_fetch` and `job_update` appear on live agent MCP only when **Job source** is enabled.
+\* Requires MCP App UI / generative UI features to be enabled on your deployment. Individual tools can also be disabled per agent via **Setup** → MCP tool toggles in the Agents editor. `job_fetch` and `job_update` appear on live agent MCP only when the live agent has an attached enabled queue.
 
 **Agent design** tools (`add_skill`, `add_context`, workflow create/update/delete, trigger management tools, `show_generative_ui`, and generative UI template create/update/delete) are registered for the agent creator and hidden from other users in live MCP. Details: [Design-mode vs live-mode tools](/user-guide/mcp-gateway/mcp-gateway-modes#design-mode-vs-live-mode-tools).
 

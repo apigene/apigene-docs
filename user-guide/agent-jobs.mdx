@@ -1,48 +1,92 @@
 ---
 title: 'Agent jobs'
-description: 'Create a job queue, collect work before an agent exists, then attach an agent to claim jobs'
+description: 'Turn inbound requests into tracked work an agent claims, completes, and reports'
 icon: 'list-todo'
 ---
 
 ## Overview
 
-A job queue is independent of any agent. Create the queue first, accept jobs from a public portal or `POST /api/queues/{queue_id}/jobs`, then attach one agent when it is ready to claim the work.
+Most operational work arrives as items: a claim email, a portal form, a file in a drop folder, a ticket from another system. A person or a script used to pick each item up, do the work, and note the outcome.
+
+A **job queue** stores those items as they arrive. Each item is a **job**: one request, with its text, fields, and files. When an agent is attached, the job becomes a unit of work the agent claims, completes with its tools and workflows, and reports. The queue keeps the backlog, the status, and the result.
+
+That split is the point of the feature. Intake can start before the agent exists. Several channels can feed one queue. The agent works the backlog. People watch **Job Run** for what is waiting, what finished, and what failed.
+
+Create the queue first, accept jobs, then attach one agent when it is ready to claim them.
 
 Jobs that arrive while the queue is unattached wait as `ready`. After attach, a harness connected to the agent's live MCP URL claims the next job with `job_fetch` and reports with `job_update`.
 
-The public submit portal is optional. Turn it on when people should submit a job from a link without signing in to Gene. API submit stays available whether the portal is on or off.
-
-## Design → Jobs
-
-Open **Design → Jobs** (`/job-queue`) to list every queue.
-
-1. Create a queue. The editor opens on **General**. Set the name and description there. The name uses lowercase letters, numbers, hyphens, and underscores only, so it stays safe in API calls. Job type names follow the same rule. An agent is optional.
-2. **Job types** edits the form and shows the submit request as JSON. Field names use lowercase letters, numbers, hyphens, and underscores only. The JSON includes every request key, including `files`. When the type has no file field, `files` is `[]`. Each file field adds a sample name such as `file.pdf`. **Portal** configures the optional public page and preview. **API** shows the submit URL, generates a submit token, and shows a sample curl for the selected job type. **Email** connects a Google Workspace or Microsoft 365 mailbox. **SFTP** connects a customer SFTP drop folder.
-3. Attach an agent from the searchable list. Agents already attached to another queue are hidden. You can reassign or detach later; jobs stay with the queue.
-4. Save. Queue settings apply immediately. You do not publish an agent to change the queue.
-5. Delete a queue from the list. Confirming permanently removes the queue, its jobs and files, and stops the public portal, API submit, email intake, and SFTP intake. An attached agent is detached and kept.
+The public submit portal is optional. Turn it on when people should submit a job from a link without signing in. API submit stays available whether the portal is on or off. Email and SFTP intake are also optional.
 
 One agent can have at most one attached queue. One queue attaches to at most one agent.
 
+## Business value
+
+| Need | What the queue does |
+|------|---------------------|
+| Work arrives from people and systems | Portal, API, email, and SFTP all create the same kind of job |
+| The agent is not ready yet | Jobs wait on the queue. Attach the agent later; nothing is lost |
+| Each request needs a clear owner and outcome | A job has a type, a status, files, and a result. Job Run shows the trail |
+| Volume is a backlog, not a chat | The agent claims the next ready job, finishes it, and takes the next |
+| Operations need to see the desk | Waiting, in work, done, failed, success rate, cycle time, and oldest wait |
+| A request failed or should stop | Retry or close a failed job. Cancel a waiting job |
+
+Job types give each kind of request a form and an optional instruction for the agent. A refund request and a policy question can share one queue and still be handled differently.
+
+[Tasks](/user-guide/tasks) run a saved prompt on a schedule. A job is one inbound request. [Workflows](/user-guide/workflows) are the steps the agent can run once it holds that job.
+
+## Design → Jobs
+
+Open **Design → Jobs** (`/job-queue`). The page has two tabs: **Queues** and **Generator**.
+
+### Queues
+
+The **Queues** tab lists every queue.
+
+1. Create a queue. The editor opens on **General**. Set the name and description there. The name uses lowercase letters, numbers, hyphens, and underscores only, so it stays safe in API calls. Job type names follow the same rule. An agent is optional. Turn **Enable job queue** on when the queue should accept jobs.
+2. **Job types** edits the form and shows the submit request as JSON. Field names use lowercase letters, numbers, hyphens, and underscores only. The JSON includes every request key, including `files`. When the type has no file field, `files` is `[]`. Each file field adds a sample name such as `file.pdf`. Optional **What the agent should do** is stored on the type and sent with jobs of that type.
+3. **Portal** configures the optional public page and preview. **API** shows the submit URL, generates a submit token, and shows a sample curl for the selected job type. **Email** connects a Google Workspace or Microsoft 365 mailbox. **SFTP** connects a customer SFTP drop folder.
+4. Attach an agent from the searchable list on **General**. Agents already attached to another queue are hidden. You can reassign or detach later; jobs stay with the queue.
+5. Save. Queue settings apply immediately. You do not publish an agent to change the queue.
+6. Delete a queue from the list. Confirming permanently removes the queue, its jobs and files, and stops the public portal, API submit, email intake, and SFTP intake. An attached agent is detached and kept.
+
+### Generator
+
+The **Generator** tab writes sample jobs so you can fill a queue for a demo or a test.
+
+1. Pick a **Story** (industry desk) or keep **Custom**, set how many jobs to write (1 to 500), and choose the language.
+2. Edit the prompt if needed, then click **Generate demo jobs**. **Load a saved example** reads a JSON file of jobs you downloaded earlier.
+3. Open a generated job to preview it as a document, email, Jira ticket, or CRM case, including PDF attachments.
+4. Click **Start demo queue** to create a queue and add the jobs, or add them to a queue you already have. A disabled queue does not accept jobs.
+5. **Clear queue** on that desk deletes every job in the chosen queue, including jobs in progress.
+
+**More options** sets the format (**Mix**, **Doc only**, **Email + attachment**, **Jira ticket**, or **CRM**), attaches up to 5 sample PDFs that shape matching attachments, and picks the model. **Show planned category** reveals the category the generator planned. That category is not sent to the queue. **Download JSON** keeps it so you can check a classifier later.
+
+A desk story also shows the mock core screen a clerk would use for that inquiry.
+
 ## Monitor → Job Run
 
-Open **Monitor → Job Run** (`/jobs`) to see waiting, in-work, done, and failed counts for every queue, including queues that are still collecting jobs without an agent.
+Open **Monitor → Job Run** (`/jobs`) to see waiting, in-work, done, failed, cancelled, and total counts for every queue, including queues that are still collecting jobs without an agent.
 
-Open a queue to see done jobs, success rate, median cycle time, waiting jobs, and the oldest wait. You can retry or close a failed job, cancel a waiting job, and inspect job details.
+Open a queue to see done jobs, success rate, median cycle time, waiting jobs, and the oldest wait. Charts break the queue down by type and by status. Click a chart slice to filter the list.
+
+Open a job from the row. The details show the inquiry in its source layout, attachments, and the result. **Technical** holds the job id, payload, and attempt count. The text and files of a finished or cancelled job are deleted.
+
+You can retry or close a failed job, and cancel a waiting job.
 
 ## Submit from the API
 
 `POST /api/queues/{queue_id}/jobs` accepts JSON, or multipart form data with files in `files` and `payload` as JSON text.
 
-Send a job token in `Authorization: Bearer`. The token can submit and read jobs for that queue only.
+Send a job token in `Authorization: Bearer`. The token can submit and read jobs for that queue only. On the **API** tab, **Generate** mints a token that expires in 30 days, 90 days, 365 days, or 10 years. The sample curl uses the selected job type.
 
 The queue must be enabled. Submit works with or without an attached agent.
 
-If the queue has job types and the request names a `job_type`, Gene checks the required fields and files. A request that omits `job_type` is still accepted, so existing integrations keep working.
+If the queue has job types and the request names a `job_type`, Apigene checks the required fields and files. A request that omits `job_type` is still accepted, so existing integrations keep working.
 
 ## Email intake
 
-Each organization creates its own Google Cloud or Microsoft Entra app and pastes the client id and secret on the **Email** tab. Gene does not ship a shared OAuth app.
+Each organization creates its own Google Cloud or Microsoft Entra app and pastes the client id and secret on the **Email** tab. Apigene does not ship a shared OAuth app.
 
 Register this redirect URI on that app:
 
@@ -52,37 +96,51 @@ The Email tab shows the exact URI for this deployment, with a copy icon.
 
 1. Choose **Google Workspace** or **Microsoft 365**.
 2. Paste the client id and secret, then save.
-3. Click **Connect** and sign in with the mailbox that should receive the work. Gene watches that account's Inbox.
+3. Click **Connect** and sign in with the mailbox that should receive the work. Apigene watches that account's Inbox.
 4. Optionally set a default job type, subject rules, and a comma-separated list of allowed senders.
 
-A subject rule is a regular expression and a job type. Gene checks the rules in order and uses the first match. If none match, the default type is used.
+A subject rule is a regular expression and a job type. Apigene checks the rules in order and uses the first match. If none match, the default type is used.
 
 Google needs the Gmail API, with `gmail.readonly` and `gmail.modify`. Microsoft needs `offline_access`, `User.Read`, `Mail.Read`, and `Mail.ReadWrite`. An admin may need to consent to those Microsoft permissions for the tenant.
 
-Gene polls the Inbox about once a minute. A new message becomes a job with `source: email`, the sender in `from`, the subject, the plain-text body, and attachments that fit the job file limits. Required job-type fields are not filled from the mail; the agent reads the body and files. Disconnect drops the tokens. The client id and secret can stay.
+Apigene polls the Inbox about once a minute. A new message becomes a job with `source: email`, the sender in `from`, the subject, the plain-text body, and attachments that fit the job file limits. Required job-type fields are not filled from the mail; the agent reads the body and files. Disconnect drops the tokens. The client id and secret can stay.
 
 ## SFTP intake
 
-Paste the customer SFTP host, port, folder, username, and a password or private key on the **SFTP** tab. Gene connects out to that server. It does not host an SFTP service.
+Paste the customer SFTP host, port, folder, username, and a password or private key on the **SFTP** tab. Apigene connects out to that server. It does not host an SFTP service.
 
-The watched folder is the inbound drop folder. Gene does not recurse into subfolders. A file is picked up only after the upload has finished: names ending in `.tmp`, `.partial`, or `.filepart` are ignored, and a file modified in the last minute is left for the next poll.
+The watched folder is the inbound drop folder. Apigene does not recurse into subfolders. A file is picked up only after the upload has finished: names ending in `.tmp`, `.partial`, or `.filepart` are ignored, and a file modified in the last minute is left for the next poll.
 
 1. Save the host, folder, username, and password or private key.
-2. Click **Test connection**. The first successful connect stores the server host key. A later key change is refused until you save the connection again.
+2. Click **Test connection**. Host, username, and folder are required. The first successful connect stores the server host key. A later key change is refused until you save the connection again.
 3. Optionally set a default job type and filename rules. A filename rule is a regular expression and a job type. The first match wins.
 
-Gene polls the folder about once a minute. Each finished file becomes a job with `source: sftp`, the filename as the subject, and the file attached. The file then moves to `{folder}/processed`. A file that cannot become a job, including one over 10 MB, moves to `{folder}/error`. Those folders are created when needed. The password and private key are stored on the queue and are not returned by the API.
+Apigene polls the folder about once a minute. Each finished file becomes a job with `source: sftp`, the filename as the subject, and the file attached. The file then moves to `{folder}/processed`. A file that cannot become a job, including one over 10 MB, moves to `{folder}/error`. Those folders are created when needed. The password and private key are stored on the queue and are not returned by the API.
 
 ## Public portal
 
 When the portal is enabled and the queue is on, anyone with the link at `/j/{publicKey}` can pick a job type, fill the fields, attach files, and submit. The page returns a job id. It does not list the queue.
 
+The portal needs at least one job type. **Card** keeps the form in a centered panel. **Full page** uses a wider form. You can set a logo and preview the page before you share the link.
+
 ## Agent Setup
 
-The agent editor no longer has a Jobs tab. **Setup** points at the attached queue, or at Design → Jobs when none is attached.
+**Setup** on the agent editor points at the attached queue, or at Design → Jobs when none is attached.
 
 Live MCP exposes `job_fetch` and `job_update` only when the live agent has an attached enabled queue. Design MCP does not.
 
+The agent claims a job with `job_fetch`. The result includes `job_id` and `claim_id`. Every `job_update` must send that same `claim_id`. A claim expires after 15 minutes without an update. Report `in_progress` for a long job, then `done` with a `result`, or `failed` with a `message`. A `done` or `failed` update also returns `jobs_waiting`, the number of jobs still in the queue.
+
+When a workflow on that agent has a `job` input and the run is started with `job_id`, the workflow receives the whole claimed job. The model does not copy it.
+
+## Automate Jobs
+
+In Design Agent, choose **Automate Jobs**. Pick the queue in the composer. The queue locks after the first message.
+
+The session sorts waiting jobs that have no type into job types, then proposes a mock REST service, one agent, and one workflow per type. You approve the types, then the service, agent, and workflows. After you publish, the card opens a chat that works through the queue.
+
+This is a proof of concept: the workflows call only the mock service, filled with records taken from the jobs. A queue that already has an agent is not given a second one.
+
 ## Files
 
-Jobs accept PDF, images, text, Markdown, CSV, and JSON, up to 10 MB each and 14 MB per job. Gene keeps the original file so you can open it from Job Run.
+Jobs accept PDF, images, text, Markdown, CSV, and JSON, up to 10 MB each and 14 MB per job. Apigene keeps the original file so you can open it from Job Run until the job is finished or cancelled.
